@@ -99,6 +99,25 @@ public partial class MainForm : Form
         webView.CoreWebView2?.Navigate(HomeUrl);
     }
 
+    private void menuViewDelete_Click(object? sender, EventArgs e)
+    {
+        using (KeywordsForm form = new KeywordsForm(keywords))
+        {
+            form.ShowDialog(this);
+        }
+    }
+
+    private void menuAdd_Click(object? sender, EventArgs e)
+    {
+        using (AddKeywordForm form = new AddKeywordForm())
+        {
+            if (form.ShowDialog(this) == DialogResult.OK)
+            {
+                keywords.Add(form.Keyword);
+            }
+        }
+    }
+
     private void MainForm_Resize(object? sender, EventArgs e)
     {
         AdjustAddressWidth();
