@@ -54,6 +54,12 @@ public partial class MainForm : Form
 
     private void NavigateToAddress()
     {
+        if (string.IsNullOrWhiteSpace(txtAddress.Text))
+        {
+            MessageBox.Show("Introduceți o adresă.", "Adresă invalidă", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         string address = txtAddress.Text.Trim();
 
         if (!address.Contains("://"))
@@ -61,7 +67,19 @@ public partial class MainForm : Form
             address = "https://" + address;
         }
 
-        webView.CoreWebView2?.Navigate(address);
+        if (!Uri.TryCreate(address, UriKind.Absolute, out Uri? uri))
+        {
+            MessageBox.Show("Adresa introdusă nu este validă.", "Adresă invalidă", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+        {
+            MessageBox.Show("Adresa trebuie să folosească http sau https.", "Adresă invalidă", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        webView.CoreWebView2?.Navigate(uri.AbsoluteUri);
     }
 
     private void btnGo_Click(object? sender, EventArgs e)
@@ -109,7 +127,7 @@ public partial class MainForm : Form
 
     private void menuAdd_Click(object? sender, EventArgs e)
     {
-        using (AddKeywordForm form = new AddKeywordForm())
+        using (AddKeywordForm form = new AddKeywordForm(keywords))
         {
             if (form.ShowDialog(this) == DialogResult.OK)
             {

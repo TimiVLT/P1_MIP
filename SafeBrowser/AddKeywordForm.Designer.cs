@@ -17,10 +17,13 @@ partial class AddKeywordForm
 
     private void InitializeComponent()
     {
+        components = new System.ComponentModel.Container();
         lblKeyword = new Label();
         txtKeyword = new TextBox();
         btnOK = new Button();
         btnCancel = new Button();
+        errorProvider = new ErrorProvider(components);
+        ((System.ComponentModel.ISupportInitialize)errorProvider).BeginInit();
         SuspendLayout();
         lblKeyword.AutoSize = true;
         lblKeyword.Location = new Point(12, 15);
@@ -32,6 +35,7 @@ partial class AddKeywordForm
         txtKeyword.Name = "txtKeyword";
         txtKeyword.Size = new Size(280, 23);
         txtKeyword.TabIndex = 1;
+        txtKeyword.TextChanged += txtKeyword_TextChanged;
         btnOK.Location = new Point(136, 76);
         btnOK.Name = "btnOK";
         btnOK.Size = new Size(75, 25);
@@ -46,6 +50,7 @@ partial class AddKeywordForm
         btnCancel.TabIndex = 3;
         btnCancel.Text = "Cancel";
         btnCancel.UseVisualStyleBackColor = true;
+        errorProvider.ContainerControl = this;
         AcceptButton = btnOK;
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
@@ -62,6 +67,7 @@ partial class AddKeywordForm
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
         Text = "Adăugare cuvânt-cheie";
+        ((System.ComponentModel.ISupportInitialize)errorProvider).EndInit();
         ResumeLayout(false);
         PerformLayout();
     }
@@ -72,4 +78,5 @@ partial class AddKeywordForm
     private TextBox txtKeyword;
     private Button btnOK;
     private Button btnCancel;
+    private ErrorProvider errorProvider;
 }
