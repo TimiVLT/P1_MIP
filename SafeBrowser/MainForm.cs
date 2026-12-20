@@ -1,4 +1,5 @@
-﻿using Microsoft.Web.WebView2.Core;
+﻿using Microsoft.Data.Sqlite;
+using Microsoft.Web.WebView2.Core;
 
 namespace SafeBrowser;
 
@@ -6,7 +7,7 @@ public partial class MainForm : Form
 {
     private const string HomeUrl = "https://www.google.com";
 
-    private List<string> keywords = new List<string> { "facebook", "tiktok", "casino", "pariuri" };
+    private List<string> keywords = new List<string>();
 
     public MainForm()
     {
@@ -16,6 +17,16 @@ public partial class MainForm : Form
     private async void MainForm_Load(object? sender, EventArgs e)
     {
         AdjustAddressWidth();
+
+        try
+        {
+            await KeywordRepository.Instance.InitializeAsync();
+            keywords = await KeywordRepository.Instance.GetAllAsync();
+        }
+        catch (SqliteException ex)
+        {
+            MessageBox.Show("Cuvintele-cheie nu au putut fi încărcate din baza de date.\n" + ex.Message, "Eroare bază de date", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
 
         await webView.EnsureCoreWebView2Async();
         webView.CoreWebView2.NavigationStarting += CoreWebView2_NavigationStarting;
@@ -125,13 +136,31 @@ public partial class MainForm : Form
         }
     }
 
-    private void menuAdd_Click(object? sender, EventArgs e)
+    private async void menuAdd_Click(object? sender, EventArgs e)
     {
         using (AddKeywordForm form = new AddKeywordForm(keywords))
         {
-            if (form.ShowDialog(this) == DialogResult.OK)
+            if (form.ShowDialog(this) != DialogResult.OK)
             {
-                keywords.Add(form.Keyword);
+                return;
+            }
+
+            try
+            {
+                bool added = await KeywordRepository.Instance.AddAsync(form.Keyword);
+
+                if (added)
+                {
+                    keywords.Add(form.Keyword);
+                }
+                else
+                {
+                    MessageBox.Show("Cuvântul-cheie \"" + form.Keyword + "\" există deja în baza de date.", "Adăugare", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (SqliteException ex)
+            {
+                MessageBox.Show("Cuvântul-cheie nu a putut fi salvat în baza de date.\n" + ex.Message, "Eroare bază de date", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

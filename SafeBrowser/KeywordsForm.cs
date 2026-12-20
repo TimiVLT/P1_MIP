@@ -1,4 +1,6 @@
-﻿namespace SafeBrowser;
+﻿using Microsoft.Data.Sqlite;
+
+namespace SafeBrowser;
 
 public partial class KeywordsForm : Form
 {
@@ -21,7 +23,7 @@ public partial class KeywordsForm : Form
         }
     }
 
-    private void btnDelete_Click(object? sender, EventArgs e)
+    private async void btnDelete_Click(object? sender, EventArgs e)
     {
         if (lstKeywords.SelectedItem == null)
         {
@@ -32,10 +34,28 @@ public partial class KeywordsForm : Form
         string keyword = (string)lstKeywords.SelectedItem;
         DialogResult answer = MessageBox.Show("Sigur doriți să ștergeți cuvântul-cheie \"" + keyword + "\"?", "Confirmare ștergere", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
-        if (answer == DialogResult.Yes)
+        if (answer != DialogResult.Yes)
         {
-            keywords.Remove(keyword);
-            RefreshList();
+            return;
+        }
+
+        try
+        {
+            bool deleted = await KeywordRepository.Instance.DeleteAsync(keyword);
+
+            if (deleted)
+            {
+                keywords.Remove(keyword);
+                RefreshList();
+            }
+            else
+            {
+                MessageBox.Show("Cuvântul-cheie nu a fost găsit în baza de date.", "Ștergere", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+        catch (SqliteException ex)
+        {
+            MessageBox.Show("Cuvântul-cheie nu a putut fi șters din baza de date.\n" + ex.Message, "Eroare bază de date", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }
